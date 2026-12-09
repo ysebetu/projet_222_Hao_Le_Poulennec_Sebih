@@ -1,0 +1,14 @@
+,Stratégie,Stratégie sans overlay,Momentum 12-1 seul,Équipondéré,CAC 40 (prix)
+Jours,5919.0,5919.0,5919.0,5919.0,5919.0
+Rendement annualisé (%),8.247,8.723,9.672,8.526,3.847
+Volatilité annualisée (%),16.446,20.931,20.497,20.723,20.208
+Sharpe Ratio,0.444,0.41,0.457,0.403,0.19
+Sharpe IC95% bas,0.039,0.005,0.052,-0.001,-0.214
+Sharpe IC95% haut,0.848,0.814,0.861,0.808,0.594
+Sortino Ratio,0.621,0.576,0.642,0.566,0.265
+Max Drawdown (%),-42.479,-58.709,-57.86,-58.333,-59.156
+Calmar Ratio,0.194,0.149,0.167,0.146,0.065
+Win Rate (%),53.556,53.539,53.894,53.776,52.053
+Information Ratio vs Équipondéré,-0.137,0.083,0.322,,-1.003
+Turnover annuel (x),3.715,3.78,2.294,0.323,
+Coûts (%/an),0.372,0.378,0.229,0.032,

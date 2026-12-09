@@ -1,0 +1,62 @@
+Projet — sélection d'actions du CAC 40 par apprentissage automatique
+Période : décembre 2001 → aujourd'hui, composition réelle du CAC 40 à chaque fin de mois.
+
+La stratégie :
+  - 10 variables par action (momentum, risque, liquidité,
+    dividende), comparées à la médiane du secteur puis transformées en rangs ;
+  - trois signaux moyennés : régression Ridge, XGBoost (réentraînés tous les 3 mois
+    sur le seul passé) et momentum 12-1, puis lissés sur 20 jours ;
+  - portefeuille mensuel : softmax (T = 2), plafond 5 %, bande de non-transaction
+    0,5 %, coûts 10 pb, exécution le lendemain ;
+  - ciblage de volatilité par le VIX : exposition = min(1, VIX normal / VIX de la veille) ;
+    la part non investie est rémunérée à un taux sans risque constant de 2 % par an
+    (proxy, RISK_FREE_RATE dans config.py), qui sert aussi au calcul du ratio de Sharpe.
+Comparaisons : la stratégie sans overlay, le momentum 12-1 seul, l'équipondéré et
+l'indice CAC 40 (prix).
+
+1. Installer (une fois) :
+     pip install yfinance pandas pyarrow scipy scikit-learn xgboost matplotlib streamlit
+
+2. Lancer (dans ce dossier, ou depuis VS Code) :
+     python main.py
+   Premier lancement : téléchargement Yahoo Finance des 74 sociétés passées par le
+   CAC 40 depuis fin 2000 . Chaque lot est enregistré : si Yahoo bloque,
+   relancer reprend là où ça s'est arrêté. FORCE_RELOAD = True dans config.py pour
+   tout retélécharger.
+   → résultats dans results/ :
+     performance.csv, performance_annuelle.csv   performances nettes de coûts
+     signal_ic.csv, signal_ic_annuel.csv         qualité de classement (IC)
+     long_short.csv                              écart 20 % meilleurs − 20 % moins bons
+     couverture_univers.csv                      part de l'indice couverte par les données
+     summary.json                                synthèse
+     fig_nav.png, fig_exposition.png, fig_ic.png, fig_diagnostics.png
+
+3. Test d'ablation : lancé automatiquement à la fin de main.py (résultats affichés
+   dans le terminal). Il part de la stratégie complète et change un seul élément à la fois :
+     A. Signaux      : sans Ridge / sans XGBoost / sans momentum / + réseau de neurones ;
+                       chaque signal seul
+     B. Overlay      : sans overlay ; K-Means au lieu du VIX
+     C. Construction : sans lissage, sans bande, sans coûts, trimestriel
+     D. Variables    : sans un groupe de variables ; avec toutes les variables
+     E. Secteur      : sans comparaison au secteur
+   → results/ablation.csv et results/fig_ablation.png
+
+4. Application interactive (après python main.py) :
+     streamlit run app.py
+   S'ouvre dans le navigateur. Dans le panneau de gauche, on coche ou décoche les éléments
+   de la stratégie : signaux (Ridge, XGBoost, momentum 12-1, réseau de neurones), jeu de
+   variables, comparaison au secteur, lissage, overlay (VIX, K-Means ou aucun), rebalancement,
+   température, plafond, bande, coûts et période. Le portefeuille et le backtest sont
+   recalculés en quelques secondes à partir des signaux enregistrés par main.py
+   (results/app_donnees.pkl) : les modèles ne sont pas réentraînés.
+   Onglets : performance, portefeuille à une date (poids, scores, secteurs), overlay,
+   étude d'ablation.
+
+5. Vérifier l'absence de fuite (facultatif, ≈ 2 × la durée de main.py) :
+     python -m tests.test_leakage
+
+La composition du CAC 40 à chaque fin de mois et les secteurs sont dans
+data/cac40_history.py (sources indiquées dans le fichier) ;
+`python -m data.cac40_history` régénère et vérifie le fichier mensuel.
+Limite : Yahoo n'a plus les cours de certaines sociétés radiées ou rachetées (Aventis,
+Arcelor, AGF, Crédit Lyonnais, Suez…) ; voir results/couverture_univers.csv.
